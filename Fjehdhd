@@ -1,0 +1,156 @@
+--// Services
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+--// Create GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "KairoXKeySystem"
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+--// Main Frame
+local Main = Instance.new("Frame")
+Main.Parent = ScreenGui
+Main.Size = UDim2.new(0, 350, 0, 220)
+Main.Position = UDim2.new(0.5, -175, 0.5, -110)
+Main.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+Main.BorderSizePixel = 0
+Main.Active = true
+
+-- Rounded Corners
+local UICorner = Instance.new("UICorner", Main)
+UICorner.CornerRadius = UDim.new(0, 12)
+
+-- UI Stroke
+local UIStroke = Instance.new("UIStroke", Main)
+UIStroke.Color = Color3.fromRGB(100, 0, 255)
+UIStroke.Thickness = 2
+
+--// Title
+local Title = Instance.new("TextLabel")
+Title.Parent = Main
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.BackgroundTransparency = 1
+Title.Text = "KairoX Key System"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 22
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+
+--// TextBox
+local KeyBox = Instance.new("TextBox")
+KeyBox.Parent = Main
+KeyBox.Size = UDim2.new(0.8, 0, 0, 40)
+KeyBox.Position = UDim2.new(0.1, 0, 0.35, 0)
+KeyBox.PlaceholderText = "Enter Key..."
+KeyBox.Text = ""
+KeyBox.Font = Enum.Font.Gotham
+KeyBox.TextSize = 16
+KeyBox.BackgroundColor3 = Color3.fromRGB(35,35,40)
+KeyBox.TextColor3 = Color3.fromRGB(255,255,255)
+KeyBox.BorderSizePixel = 0
+
+local BoxCorner = Instance.new("UICorner", KeyBox)
+BoxCorner.CornerRadius = UDim.new(0, 8)
+
+--// Submit Button
+local Submit = Instance.new("TextButton")
+Submit.Parent = Main
+Submit.Size = UDim2.new(0.35, 0, 0, 40)
+Submit.Position = UDim2.new(0.1, 0, 0.65, 0)
+Submit.Text = "Submit"
+Submit.Font = Enum.Font.GothamBold
+Submit.TextSize = 16
+Submit.BackgroundColor3 = Color3.fromRGB(100, 0, 255)
+Submit.TextColor3 = Color3.fromRGB(255,255,255)
+Submit.BorderSizePixel = 0
+
+local SubmitCorner = Instance.new("UICorner", Submit)
+SubmitCorner.CornerRadius = UDim.new(0, 8)
+
+--// Get Key Button
+local GetKey = Instance.new("TextButton")
+GetKey.Parent = Main
+GetKey.Size = UDim2.new(0.35, 0, 0, 40)
+GetKey.Position = UDim2.new(0.55, 0, 0.65, 0)
+GetKey.Text = "Get Key"
+GetKey.Font = Enum.Font.GothamBold
+GetKey.TextSize = 16
+GetKey.BackgroundColor3 = Color3.fromRGB(45,45,55)
+GetKey.TextColor3 = Color3.fromRGB(255,255,255)
+GetKey.BorderSizePixel = 0
+
+local GetCorner = Instance.new("UICorner", GetKey)
+GetCorner.CornerRadius = UDim.new(0, 8)
+
+--// Drag Function (PC + Mobile)
+local dragging = false
+local dragInput
+local dragStart
+local startPos
+
+local function update(input)
+	local delta = input.Position - dragStart
+	Main.Position = UDim2.new(
+		startPos.X.Scale,
+		startPos.X.Offset + delta.X,
+		startPos.Y.Scale,
+		startPos.Y.Offset + delta.Y
+	)
+end
+
+Main.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = Main.Position
+		
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+Main.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement
+	or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		update(input)
+	end
+end)
+
+--// Button Functions
+
+-- Copy Discord Link
+GetKey.MouseButton1Click:Connect(function()
+	if setclipboard then
+		setclipboard("https://discord.gg/trgH2Z5Vu2")
+		GetKey.Text = "Copied!"
+		wait(1)
+		GetKey.Text = "Get Key"
+	else
+		GetKey.Text = "Clipboard N/A"
+	end
+end)
+
+-- Submit Key
+Submit.MouseButton1Click:Connect(function()
+	if KeyBox.Text == "ash" then
+		Submit.Text = "Correct!"
+		wait(0.5)
+		ScreenGui:Destroy()
+		
+		loadstring(game:HttpGet("https://raw.githubusercontent.com/ggab2351-stack/Jjs/refs/heads/main/BETTERBETTERBLACKFLASH"))()
+	else
+		Submit.Text = "Wrong Key"
+		wait(1)
+		Submit.Text = "Submit"
+	end
+end)
